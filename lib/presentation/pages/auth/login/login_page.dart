@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:foodexpress_mobile/application/auth/login/login_bloc.dart';
-import 'package:foodexpress_mobile/application/auth/login/login_event.dart';
 import 'package:foodexpress_mobile/application/auth/login/login_state.dart';
 import 'package:foodexpress_mobile/presentation/routes/app_routes.dart';
 import 'package:foodexpress_mobile/presentation/assets/res/app_colors.dart';
 import 'package:foodexpress_mobile/application/auth/auth_state.dart';
 import 'package:go_router/go_router.dart';
+
+import 'mixin/login_mixin.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,18 +16,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool isObscure = true;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
+class _LoginPageState extends State<LoginPage> with LoginMixin {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<LoginBloc, LoginState>(
@@ -59,20 +49,17 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 50),
                     TextFormField(
-                      controller: _emailController,
+                      controller: emailController,
                       decoration: const InputDecoration(hintText: "Email kiriting ... "),
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
-                      controller: _passwordController,
+                      controller: passwordController,
                       decoration: InputDecoration(
                         hintText: "Parolni kiriting ... ",
                         suffixIcon: IconButton(
-                          onPressed: () {
-                            isObscure = !isObscure;
-                            setState(() {});
-                          },
+                          onPressed: togglePasswordVisibility,
                           icon: Icon(isObscure ? Icons.visibility_off : Icons.visibility, color: AppColors.disabled),
                         ),
                       ),
@@ -84,18 +71,7 @@ class _LoginPageState extends State<LoginPage> {
                       const CircularProgressIndicator()
                     else
                       FilledButton(
-                        onPressed: () {
-                          final email = _emailController.text.trim();
-                          final password = _passwordController.text.trim();
-
-                          if (email.isNotEmpty && password.isNotEmpty) {
-                            context.read<LoginBloc>().add(LoginButtonPressed(email: email, password: password));
-                          } else {
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(const SnackBar(content: Text("Email va parolni to'ldiring!")));
-                          }
-                        },
+                        onPressed: login,
                         style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
                         child: const Text("Kirish", style: TextStyle(fontSize: 18)),
                       ),

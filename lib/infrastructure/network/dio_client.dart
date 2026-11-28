@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:foodexpress_mobile/infrastructure/constants/app_constants.dart';
 import 'package:foodexpress_mobile/infrastructure/datasource/local/secure_storage_service.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class DioClient {
   final SecureStorageService storageService;
@@ -16,6 +18,20 @@ class DioClient {
         headers: {"Content-Type": "application/json"},
       ),
     );
+
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          responseHeader: false,
+          responseBody: true,
+          error: true,
+          compact: true,
+          maxWidth: 120,
+        ),
+      );
+    }
 
     _dio.interceptors.add(
       QueuedInterceptorsWrapper(
